@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Generator fuer Aurorae-Fensterdekorationen im modernisierten CDE-Stil.
+"""Generator for Aurorae window decorations in a modernized CDE style.
 
-Erzeugt pro Palette ein Theme-Verzeichnis unter ./build/<Name>/
-Aufruf: python3 gen.py
+Creates one theme directory per palette under ./build/<Name>/
+Usage: python3 gen.py
 """
 import os
 import shutil
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
 
-# Name, Anzeigename, aktiv Rahmen, inaktiv Rahmen, aktiv Text, inaktiv Text, Close-Hover
+# dir name, display name, active frame, inactive frame, active text, inactive text, close hover
 PALETTES = [
     ("CDE-Modern-Classic", "CDE Modern Classic", "#8f4f6e", "#a9aebd", "#ffffff", "#2b2f3b", "#b03a2e"),
     ("CDE-Modern-Slate",   "CDE Modern Slate",   "#2f5f8f", "#bcc2cb", "#ffffff", "#27303a", "#b03a2e"),
@@ -17,13 +17,13 @@ PALETTES = [
     ("CDE-Modern-Charcoal","CDE Modern Charcoal","#4d5866", "#33383f", "#f2f2f2", "#9aa0a8", "#b03a2e"),
 ]
 
-# Geometrie (px)
-B = 4          # Rahmenbreite links/rechts/unten und Titel-Rand oben
-TH = 18        # Titelhoehe (= Buttonhoehe)
-TB = 2         # Abstand Titel -> Fensterinhalt
+# Geometry (px)
+B = 6          # frame width left/right/bottom and title edge top
+TH = 22        # title height (= button height)
+TB = 2         # gap title bar -> window content
 TOP = B + TH + TB  # 30
 
-# Bevel-Overlays (farbunabhaengig)
+# Bevel overlays (color independent)
 HI = 'fill="#ffffff" fill-opacity="0.38"'
 SH = 'fill="#000000" fill-opacity="0.28"'
 OUTL = 'fill="#000000" fill-opacity="0.55"'
@@ -35,18 +35,18 @@ def r(x, y, w, h, attr):
 
 
 def frame_parts(c):
-    """Liefert dict elementname -> (w, h, svg-inhalt) fuer eine Rahmenfarbe."""
+    """Returns dict element name -> (w, h, svg body) for one frame color."""
     F = f'fill="{c}"'
     p = {}
-    # top: 1 x TOP, wird horizontal gestreckt
+    # top: 1 x TOP, stretched horizontally
     p["top"] = (1, TOP, "".join([
         r(0, 0, 1, TOP, F),
         r(0, 0, 1, 1, OUTL),
         r(0, 1, 1, 1, HI),
-        r(0, B - 1, 1, 1, SH),          # obere Kante der Titelmulde
-        r(0, B, 1, TH, WELL),           # Titelmulde
-        r(0, B + TH, 1, 1, HI),         # untere Kante der Mulde
-        r(0, TOP - 1, 1, 1, SH),        # eingelassene Kante zum Inhalt
+        r(0, B - 1, 1, 1, SH),          # upper edge of title well
+        r(0, B, 1, TH, WELL),           # title well
+        r(0, B + TH, 1, 1, HI),         # lower edge of title well
+        r(0, TOP - 1, 1, 1, SH),        # recessed edge towards content
     ]))
     p["topleft"] = (B, TOP, "".join([
         r(0, 0, B, TOP, F),
@@ -104,7 +104,7 @@ def decoration_svg(active, inactive):
             out.append(f'<g id="{prefix}-{name}" transform="translate({x},{y})">{body}</g>')
             x += w + 4
         y += TOP + 4
-    # Kanten strecken statt kacheln
+    # stretch borders instead of tiling
     out.append(f'<rect id="hint-stretch-borders" x="0" y="{y}" width="1" height="1" fill="none"/>')
     return svg(200, y + 2, "".join(out))
 
@@ -129,17 +129,17 @@ def raised_box(x, y, w, h, fill, sunken=False):
 
 
 def glyph(kind, dx, dy, fill, sunken):
-    """Glyphen im CDE-Sinn: kleine erhabene Bloecke."""
+    """CDE-style glyphs: small raised blocks."""
     g = []
-    if kind == "minimize":        # kleines Quadrat
+    if kind == "minimize":        # small square
         g.append(raised_box(8 + dx, 8 + dy, 6, 6, fill, sunken))
-    elif kind == "maximize":      # grosses Quadrat
+    elif kind == "maximize":      # large square
         g.append(raised_box(5 + dx, 5 + dy, 12, 12, fill, sunken))
-    elif kind == "restore":       # mittleres Quadrat, eingelassen
+    elif kind == "restore":       # medium square, recessed
         g.append(raised_box(7 + dx, 7 + dy, 8, 8, fill, not sunken))
-    elif kind == "shade":         # Balken oben
+    elif kind == "shade":         # bar at top
         g.append(raised_box(5 + dx, 6 + dy, 12, 4, fill, sunken))
-    elif kind == "alldesktops":   # vier Punkte
+    elif kind == "alldesktops":   # four dots
         for gx, gy in ((6, 6), (12, 6), (6, 12), (12, 12)):
             g.append(raised_box(gx + dx, gy + dy, 4, 4, fill, sunken))
     elif kind == "keepabove":
@@ -151,7 +151,7 @@ def glyph(kind, dx, dy, fill, sunken):
     elif kind == "help":
         g.append(raised_box(9 + dx, 5 + dy, 4, 8, fill, sunken))
         g.append(raised_box(9 + dx, 14 + dy, 4, 3, fill, sunken))
-    elif kind == "close":         # gepraegtes x
+    elif kind == "close":         # embossed x
         def x_path(ox, oy, col, op):
             return (f'<path d="M{6.5+ox} {6.5+oy} L{15.5+ox} {15.5+oy} M{15.5+ox} {6.5+oy} '
                     f'L{6.5+ox} {15.5+oy}" stroke="{col}" stroke-opacity="{op}" '
@@ -234,7 +234,7 @@ TitleBorderRightMaximized=6
 def metadata(dirname, display):
     return f"""[Desktop Entry]
 Name={display}
-Comment=Moderne Interpretation des CDE-Fensterrahmens
+Comment=A modern take on the CDE window frame
 X-KDE-PluginInfo-Author=Marcel
 X-KDE-PluginInfo-Name={dirname}
 X-KDE-PluginInfo-Version=1.0

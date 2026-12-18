@@ -8,18 +8,18 @@ UseTextShadow=false
 Shadow=false
 
 [Layout]
-BorderLeft=4
-BorderRight=4
-BorderBottom=4
-TitleEdgeTop=4
+BorderLeft=6
+BorderRight=6
+BorderBottom=6
+TitleEdgeTop=6
 TitleEdgeBottom=2
-TitleEdgeLeft=4
-TitleEdgeRight=4
+TitleEdgeLeft=6
+TitleEdgeRight=6
 TitleBorderLeft=6
 TitleBorderRight=6
-TitleHeight=18
-ButtonWidth=18
-ButtonHeight=18
+TitleHeight=22
+ButtonWidth=22
+ButtonHeight=22
 ButtonSpacing=0
 ButtonMarginTop=0
 ExplicitButtonSpacer=6
